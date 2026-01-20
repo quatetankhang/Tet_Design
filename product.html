@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sản phẩm - Giỏ Quà Tết 2026</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #fff8ef;
+  margin: 0;
+  padding: 30px;
+}
+
+h1 {
+  text-align: center;
+  color: #b30000;
+}
+
+/* ===== SẢN PHẨM ===== */
+.products {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.product {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+
+.product img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.product h3 {
+  color: #b30000;
+}
+
+/* ===== ĐƠN HÀNG ===== */
+.order {
+  margin-top: 60px;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+
+.order table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.order th, .order td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+.order th {
+  background: #ffe6b3;
+}
+
+.qty-btn {
+  padding: 4px 8px;
+  margin: 0 4px;
+  cursor: pointer;
+}
+
+.remove-btn {
+  color: red;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.total {
+  font-size: 18px;
+  font-weight: bold;
+  color: #b30000;
+  margin-bottom: 25px;
+}
+
+/* ===== FORM ===== */
+.order form input,
+.order form textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.order form button {
+  background: #b30000;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Giỏ Quà Tết 2026</h1>
+
+<!-- ===== DANH SÁCH SẢN PHẨM ===== -->
+<section class="products">
+
+  <div class="product">
+    <img src="Image/2.png" onclick="addProduct('Giỏ An Khang Phú Quý',1200000)">
+    <h3>Giỏ An Khang Phú Quý</h3>
+    <p>1.200.000đ</p>
+  </div>
+
+  <div class="product">
+    <img src="Image/4.png" onclick="addProduct('Giỏ An Khang Thịnh Vượng',1500000)">
+    <h3>Giỏ An Khang Thịnh Vượng</h3>
+    <p>1.500.000đ</p>
+  </div>
+
+  <div class="product">
+    <img src="Image/5.png" onclick="addProduct('Giỏ Tết Sum Vầy',980000)">
+    <h3>Giỏ Tết Sum Vầy</h3>
+    <p>980.000đ</p>
+  </div>
+
+  <div class="product">
+    <img src="Image/6.png" onclick="addProduct('Giỏ Tết Cao Cấp Kim Phúc',2200000)">
+    <h3>Giỏ Tết Cao Cấp Kim Phúc</h3>
+    <p>2.200.000đ</p>
+  </div>
+
+  <div class="product">
+    <img src="Image/7.png" onclick="addProduct('Giỏ Tết Doanh Nghiệp',1800000)">
+    <h3>Giỏ Tết Doanh Nghiệp</h3>
+    <p>1.800.000đ</p>
+  </div>
+
+  <div class="product">
+    <img src="Image/1.png" onclick="addProduct('Giỏ Tết Cá Nhân Hóa',0)">
+    <h3>Giỏ Tết Cá Nhân Hóa</h3>
+    <p>Theo yêu cầu</p>
+  </div>
+
+</section>
+
+<!-- ===== ĐẶT HÀNG GIAO TẬN NƠI ===== -->
+<section class="order">
+  <h2>Đặt hàng giao tận nơi</h2>
+
+  <!-- GIỎ HÀNG -->
+  <table>
+    <thead>
+      <tr>
+        <th>Sản phẩm</th>
+        <th>Giá</th>
+        <th>Số lượng</th>
+        <th>Thành tiền</th>
+        <th>Xóa</th>
+      </tr>
+    </thead>
+    <tbody id="orderList"></tbody>
+  </table>
+
+  <div class="total">
+    Tổng tiền: <span id="totalPrice">0</span> đ
+  </div>
+
+  <!-- FORM -->
+  <form onsubmit="submitOrder(event)">
+    <input required placeholder="Họ tên người nhận">
+    <input required placeholder="Số điện thoại">
+    <input required placeholder="Địa chỉ giao hàng">
+    <textarea placeholder="Ghi chú thêm (nếu có)"></textarea>
+    <button type="submit">Gửi đơn hàng</button>
+  </form>
+</section>
+
+<script>
+let cart = {};
+
+function addProduct(name, price) {
+  if (cart[name]) {
+    cart[name].qty++;
+  } else {
+    cart[name] = { price, qty: 1 };
+  }
+  renderCart();
+  document.querySelector(".order").scrollIntoView({ behavior: "smooth" });
+}
+
+function changeQty(name, delta) {
+  cart[name].qty += delta;
+  if (cart[name].qty <= 0) delete cart[name];
+  renderCart();
+}
+
+function removeProduct(name) {
+  delete cart[name];
+  renderCart();
+}
+
+function renderCart() {
+  const list = document.getElementById("orderList");
+  const totalEl = document.getElementById("totalPrice");
+  list.innerHTML = "";
+  let total = 0;
+
+  for (let name in cart) {
+    const item = cart[name];
+    const subtotal = item.price * item.qty;
+    total += subtotal;
+
+    list.innerHTML += `
+      <tr>
+        <td>${name}</td>
+        <td>${item.price.toLocaleString()} đ</td>
+        <td>
+          <button class="qty-btn" onclick="changeQty('${name}',-1)">−</button>
+          ${item.qty}
+          <button class="qty-btn" onclick="changeQty('${name}',1)">+</button>
+        </td>
+        <td>${subtotal.toLocaleString()} đ</td>
+        <td><span class="remove-btn" onclick="removeProduct('${name}')">✖</span></td>
+      </tr>
+    `;
+  }
+
+  totalEl.innerText = total.toLocaleString();
+}
+
+function submitOrder(e) {
+  e.preventDefault();
+  if (Object.keys(cart).length === 0) {
+    alert("Vui lòng chọn ít nhất 1 sản phẩm!");
+    return;
+  }
+  alert("Đơn hàng đã được gửi (demo)!");
+}
+</script>
+
+</body>
+</html>
